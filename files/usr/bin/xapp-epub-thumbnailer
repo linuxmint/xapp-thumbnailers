@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 
-import os
+import posixpath
 import sys
+from urllib.parse import unquote
 import zipfile
 from xml.dom import minidom
 
@@ -33,12 +34,14 @@ for item in manifest.getElementsByTagName("item"):
     if cover_id != None and item_id == cover_id:
         cover_path = item.getAttribute("href")
         break
-    elif item.getAttribute("properties") == "cover-image":
+    elif "cover-image" in item.getAttribute("properties").split():
         cover_path = item.getAttribute("href")
         break
 
 if cover_path != None:
-    cover_path = os.path.join(os.path.dirname(root_path), cover_path)
+    cover_path = posixpath.normpath(
+        posixpath.join(posixpath.dirname(root_path), unquote(cover_path))
+    )
     cover = archive.open(cover_path)
     thumbnailer.save_bytes(cover.read())
     sys.exit(0)
